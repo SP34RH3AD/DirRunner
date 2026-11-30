@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"crypto/tls"
+	"dirrunner/internal/wordlists"
 	"encoding/hex"
 	"errors"
 	"io"
@@ -215,6 +216,10 @@ func RunWorkersMany(ctx context.Context, wordlist string, workers int, fn func(c
 
 func LoadWordlist(path string) ([]string, error) {
 	start := time.Now()
+	path, err := wordlists.Prepare(path)
+	if err != nil {
+		return nil, err
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -228,6 +233,10 @@ func LoadWordlist(path string) ([]string, error) {
 // spaces (LoadWordlist trims them, which would corrupt payloads like " AND 1=1").
 // It still skips blank lines and # comments.
 func loadRawLines(path string) ([]string, error) {
+	path, err := wordlists.Prepare(path)
+	if err != nil {
+		return nil, err
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err

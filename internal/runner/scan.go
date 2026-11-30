@@ -3,6 +3,7 @@ package runner
 import (
 	"bufio"
 	"context"
+	"dirrunner/internal/wordlists"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -404,6 +405,10 @@ func scanInitialTotal(opts ScanOptions) int {
 }
 
 func countWordlistLines(path string) (int, error) {
+	path, err := wordlists.Prepare(path)
+	if err != nil {
+		return 0, err
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return 0, err
@@ -504,6 +509,10 @@ func enqueueKnownJobs(opts ScanOptions, bases []string, depth int, dirWords, fil
 
 func streamWordlistJobs(kind, path string, bases []string, depth int, ext string, jobs chan<- scanJob) ([]string, int, error) {
 	output.Info("reading %s wordlist %s and sending requests immediately...", kind, path)
+	path, err := wordlists.Prepare(path)
+	if err != nil {
+		return nil, 0, err
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, 0, err
@@ -530,6 +539,10 @@ func streamWordlistJobs(kind, path string, bases []string, depth int, ext string
 
 func streamFileWordlistJobs(path string, bases []string, depth int, extensions []string, jobs chan<- scanJob) ([]string, int, error) {
 	output.Info("reading file wordlist %s and sending requests immediately...", path)
+	path, err := wordlists.Prepare(path)
+	if err != nil {
+		return nil, 0, err
+	}
 	f, err := os.Open(path)
 	if err != nil {
 		return nil, 0, err

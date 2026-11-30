@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -19,12 +20,12 @@ import (
 
 // Default wordlists for the sqli module. All three are editable under wordlist/
 // and overridable per run.
-const (
-	DefaultSQLiPayloads = "wordlist/sqli-payloads.txt"
-	DefaultSQLiHeaders  = "wordlist/sqli-headers.txt"
-	DefaultSQLiErrors   = "wordlist/sqli-errors.txt"
-	DefaultSQLiBoolean  = "wordlist/sqli-boolean.txt"
-	DefaultSQLiSleep    = "wordlist/sqli-sleep.txt"
+var (
+	DefaultSQLiPayloads = wordlists.Default("sqli-payloads.txt")
+	DefaultSQLiHeaders  = wordlists.Default("sqli-headers.txt")
+	DefaultSQLiErrors   = wordlists.Default("sqli-errors.txt")
+	DefaultSQLiBoolean  = wordlists.Default("sqli-boolean.txt")
+	DefaultSQLiSleep    = wordlists.Default("sqli-sleep.txt")
 )
 
 type SQLiOptions struct {

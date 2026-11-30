@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"flag"
 	"strings"
 	"time"
@@ -12,7 +13,7 @@ import (
 
 func runFuzz(ctx context.Context, args []string) ([]output.Result, bool, string, error) {
 	fs := flag.NewFlagSet("fuzz", flag.ExitOnError)
-	common := addHTTPFlags(fs, "wordlist/directory.txt", 40, 10*time.Second)
+	common := addHTTPFlags(fs, wordlists.Default("directory.txt"), 40, 10*time.Second)
 	target := ""
 	urlFile := ""
 	method := "GET"
@@ -46,8 +47,8 @@ func runFuzz(ctx context.Context, args []string) ([]output.Result, bool, string,
 	fs.BoolVar(&useURLEncode, "urlencode", false, "shortcut: append urlencode to --encode")
 	fs.BoolVar(&useURLEncode, "E", false, "shortcut: append urlencode to --encode")
 	setModuleUsage(fs, "fuzz", "FUZZ placeholder enumeration for URL, headers, auth, JSON body, or POST form data.", []string{
-		"dirrunner fuzz -u 'https://example.com/FUZZ' -w wordlist/passwords.txt --encode base64,urlencode",
-		"echo 'https://example.com/FUZZ' | dirrunner fuzz - -w wordlist/passwords.txt",
+		"dirrunner fuzz -u 'https://example.com/FUZZ' -w ~/.dirrunner/wordlist/passwords.txt --encode base64,urlencode",
+		"echo 'https://example.com/FUZZ' | dirrunner fuzz - -w ~/.dirrunner/wordlist/passwords.txt",
 		"dirrunner fuzz -u https://example.com/login -p 'username=FUZZ&password=fake' -w username.txt",
 		"dirrunner fuzz -u https://example.com/login -p 'username=admin&password=FUZZ&csrf=x' --csrf-field csrf -w pass.txt",
 		"dirrunner fuzz -u https://example.com/admin --user FUZZ --pass fake -w username.txt",

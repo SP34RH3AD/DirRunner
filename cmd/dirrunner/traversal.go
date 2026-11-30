@@ -47,7 +47,7 @@ func runTraversal(ctx context.Context, args []string) ([]output.Result, bool, st
 	fs.StringVar(&encode, "payload-encoding", "", "alias for --encode")
 	fs.StringVar(&xorKey, "xor-key", "DirRunner", "XOR key used with --encode xor")
 	fs.BoolVar(&continueOnSuccess, "continue-on-success", false, "keep scanning a target after a finding")
-	setModuleUsage(fs, "traversal", "Path-traversal / local file disclosure scanner. Payloads are generated from the wordlist/traversal-*.txt lists.", []string{
+	setModuleUsage(fs, "traversal", "Path-traversal / local file disclosure scanner. Payloads are generated from the ~/.dirrunner/wordlist/traversal-*.txt lists.", []string{
 		"dirrunner traversal -u https://example.com/download.php?file=x",
 		"dirrunner traversal -u 'https://example.com/?page=FUZZ'",
 		"dirrunner traversal --url-file targets.txt --encode base64,urlencode --max-depth 6",

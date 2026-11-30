@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"flag"
 
 	"dirrunner/internal/output"
@@ -10,12 +11,12 @@ import (
 
 func runDNS(ctx context.Context, args []string) ([]output.Result, bool, string, error) {
 	fs := flag.NewFlagSet("dns", flag.ExitOnError)
-	common := addCommonFlags(fs, "wordlist/subdomains.txt", 40)
+	common := addCommonFlags(fs, wordlists.Default("subdomains.txt"), 40)
 	target := ""
 	fs.StringVar(&target, "domain", "", "target domain")
 	fs.StringVar(&target, "d", "", "target domain")
 	setModuleUsage(fs, "dns", "Subdomain DNS enumeration.", []string{
-		"dirrunner dns -d example.com -w wordlist/subdomains.txt",
+		"dirrunner dns -d example.com -w ~/.dirrunner/wordlist/subdomains.txt",
 		"echo example.com | dirrunner dns -",
 	}, helpGroup{Title: "Global flags", Flags: globalHelpFlags(true)}, helpGroup{Title: "DNS flags", Flags: []helpFlag{
 		{Names: "--domain / -d", Use: "DOMAIN", Desc: "target domain"},

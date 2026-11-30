@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -14,10 +15,10 @@ import (
 // Default wordlist paths for the traversal module. The sequences and the
 // per-OS file-disclosure lists live under wordlist/ so they can be tuned
 // without recompiling.
-const (
-	DefaultTraversalStrings    = "wordlist/traversal-strings.txt"
-	DefaultTraversalFiles      = "wordlist/traversal-files.txt"
-	DefaultTraversalSignatures = "wordlist/traversal-signatures.txt"
+var (
+	DefaultTraversalStrings    = wordlists.Default("traversal-strings.txt")
+	DefaultTraversalFiles      = wordlists.Default("traversal-files.txt")
+	DefaultTraversalSignatures = wordlists.Default("traversal-signatures.txt")
 )
 
 type TraversalOptions struct {
@@ -62,7 +63,7 @@ func RunTraversal(ctx context.Context, opts TraversalOptions) ([]output.Result, 
 	// key, ...). --regx adds an optional ad-hoc content check on top.
 	signatures := loadTraversalSignatures(opts.SignatureWordlist)
 	if len(signatures) == 0 {
-		output.Warn("no content signatures loaded (check wordlist/traversal-signatures.txt)")
+		output.Warn("no content signatures loaded (check ~/.dirrunner/wordlist/traversal-signatures.txt)")
 	} else {
 		output.Info("%d content signatures loaded", len(signatures))
 	}

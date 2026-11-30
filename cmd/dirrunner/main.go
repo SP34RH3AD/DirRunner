@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"fmt"
 	"os"
 	"os/signal"
@@ -11,7 +12,7 @@ import (
 )
 
 // version is overridden at build time via -ldflags "-X main.version=...".
-var version = "2.0.0"
+var version = "2.1.0"
 
 func main() {
 	output.Version = version
@@ -23,6 +24,7 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	wordlists.SetContext(ctx)
 
 	var results []output.Result
 	var err error
@@ -50,6 +52,15 @@ func main() {
 		results, jsonOut, export, err = runCrawl(ctx, os.Args[2:])
 	case "clone":
 		results, jsonOut, export, err = runClone(ctx, os.Args[2:])
+	case "update-wordlists":
+		if err := wordlists.Download(ctx); err != nil {
+			fmt.Fprintln(os.Stderr, "error:", err)
+			os.Exit(1)
+		}
+		return
+	case "version", "--version":
+		fmt.Println("dirrunner", version)
+		return
 	case "help", "-h", "--help":
 		usage()
 		return

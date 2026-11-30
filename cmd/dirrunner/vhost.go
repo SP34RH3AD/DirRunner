@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"flag"
 	"time"
 
@@ -11,7 +12,7 @@ import (
 
 func runVHost(ctx context.Context, args []string) ([]output.Result, bool, string, error) {
 	fs := flag.NewFlagSet("vhost", flag.ExitOnError)
-	common := addHTTPFlags(fs, "wordlist/subdomains.txt", 40, 2*time.Second)
+	common := addHTTPFlags(fs, wordlists.Default("subdomains.txt"), 40, 2*time.Second)
 	targetURL := ""
 	urlFile := ""
 	domain := ""
@@ -21,8 +22,8 @@ func runVHost(ctx context.Context, args []string) ([]output.Result, bool, string
 	fs.StringVar(&domain, "domain", "", "domain used to build Host headers")
 	fs.StringVar(&domain, "d", "", "domain used to build Host headers")
 	setModuleUsage(fs, "vhost", "Virtual host enumeration through the Host header.", []string{
-		"dirrunner vhost -u https://192.0.2.10 -d example.com -w wordlist/subdomains.txt",
-		"echo https://192.0.2.10 | dirrunner vhost - -d example.com -w wordlist/subdomains.txt",
+		"dirrunner vhost -u https://192.0.2.10 -d example.com -w ~/.dirrunner/wordlist/subdomains.txt",
+		"echo https://192.0.2.10 | dirrunner vhost - -d example.com -w ~/.dirrunner/wordlist/subdomains.txt",
 	}, helpGroup{Title: "Global flags", Flags: globalHelpFlags(true)}, helpGroup{Title: "HTTP flags", Flags: httpBaseHelpFlags()}, helpGroup{Title: "VHost flags", Flags: []helpFlag{
 		{Names: "--domain / -d", Use: "DOMAIN", Desc: "domain used to build Host headers"},
 	}})

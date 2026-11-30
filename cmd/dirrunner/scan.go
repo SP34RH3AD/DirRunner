@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"flag"
 	"fmt"
 	"strings"
@@ -17,8 +18,8 @@ func runDir(ctx context.Context, args []string) ([]output.Result, bool, string, 
 	target := ""
 	urlFile := ""
 	method := "GET"
-	dirWordlist := "wordlist/directory.txt"
-	fileWordlist := "wordlist/filename.txt"
+	dirWordlist := wordlists.Default("directory.txt")
+	fileWordlist := wordlists.Default("filename.txt")
 	extRaw := ""
 	codesRaw := "200,301,302"
 	recursive := false
@@ -30,11 +31,11 @@ func runDir(ctx context.Context, args []string) ([]output.Result, bool, string, 
 	fs.StringVar(&urlFile, "url-file", "", "file with target URLs, one per line")
 	fs.StringVar(&method, "method", "GET", "HTTP method")
 	fs.StringVar(&method, "X", "GET", "HTTP method")
-	fs.StringVar(&dirWordlist, "dir-wordlist", "wordlist/directory.txt", "directory wordlist path")
-	fs.StringVar(&dirWordlist, "dw", "wordlist/directory.txt", "directory wordlist path")
-	fs.StringVar(&fileWordlist, "file-wordlist", "wordlist/filename.txt", "file-name wordlist path")
-	fs.StringVar(&fileWordlist, "f", "wordlist/filename.txt", "file-name wordlist path")
-	fs.StringVar(&fileWordlist, "fw", "wordlist/filename.txt", "file-name wordlist path")
+	fs.StringVar(&dirWordlist, "dir-wordlist", wordlists.Default("directory.txt"), "directory wordlist path")
+	fs.StringVar(&dirWordlist, "dw", wordlists.Default("directory.txt"), "directory wordlist path")
+	fs.StringVar(&fileWordlist, "file-wordlist", wordlists.Default("filename.txt"), "file-name wordlist path")
+	fs.StringVar(&fileWordlist, "f", wordlists.Default("filename.txt"), "file-name wordlist path")
+	fs.StringVar(&fileWordlist, "fw", wordlists.Default("filename.txt"), "file-name wordlist path")
 	fs.StringVar(&extRaw, "ext", "", "comma separated file extensions; enables file enumeration")
 	fs.StringVar(&extRaw, "e", "", "comma separated file extensions; enables file enumeration")
 	fs.StringVar(&codesRaw, "codes", "200,301,302,401,403", "comma separated status codes to show")
@@ -47,9 +48,9 @@ func runDir(ctx context.Context, args []string) ([]output.Result, bool, string, 
 	fs.BoolVar(&wildcardCheck, "W", false, "check missing-path wildcard responses before enumeration")
 	fs.BoolVar(&skipWildcard, "skip-wildcard-check", false, "legacy: skip missing-path status check")
 	setModuleUsage(fs, "dir", "Directory enumeration. File checks activate only with --ext / -e.", []string{
-		"dirrunner dir -u https://example.com -w wordlist/directory.txt -c 200,301,302",
+		"dirrunner dir -u https://example.com -w ~/.dirrunner/wordlist/directory.txt -c 200,301,302",
 		"echo https://example.com | dirrunner dir -",
-		"dirrunner dir -u https://example.com -w wordlist/directory.txt -f wordlist/filename.txt -e php,txt",
+		"dirrunner dir -u https://example.com -w ~/.dirrunner/wordlist/directory.txt -f ~/.dirrunner/wordlist/filename.txt -e php,txt",
 	}, helpGroup{Title: "Global flags", Flags: globalHelpFlags(true)}, helpGroup{Title: "HTTP flags", Flags: httpHelpFlags()}, helpGroup{Title: "Directory and file flags", Flags: []helpFlag{
 		{Names: "--dir-wordlist / -dw", Use: "FILE", Desc: "directory wordlist path"},
 		{Names: "--file-wordlist / -f / -fw", Use: "FILE", Desc: "file-name wordlist path"},

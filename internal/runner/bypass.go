@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"dirrunner/internal/wordlists"
 	"fmt"
 	"net/url"
 	"os"
@@ -14,9 +15,9 @@ import (
 
 // Default wordlists for the bypass module, editable under wordlist/ and
 // overridable per run.
-const (
-	DefaultBypassHeaders = "wordlist/bypass-headers.txt"
-	DefaultBypassPaths   = "wordlist/bypass-paths.txt"
+var (
+	DefaultBypassHeaders = wordlists.Default("bypass-headers.txt")
+	DefaultBypassPaths   = wordlists.Default("bypass-paths.txt")
 )
 
 type BypassOptions struct {
@@ -181,6 +182,11 @@ func parseBypassHeaders(raw []string) ([]map[string]string, error) {
 func loadBypassPaths(source string) ([]string, error) {
 	if source == "" {
 		return nil, nil
+	}
+	if p, err := wordlists.Prepare(source); err == nil {
+		source = p
+	} else if source == DefaultBypassPaths {
+		return nil, err
 	}
 	info, err := os.Stat(source)
 	if err != nil {
